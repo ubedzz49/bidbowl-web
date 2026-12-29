@@ -5,6 +5,13 @@
 @layer base {
   * { box-sizing: border-box; }
   html, body, #root { height: 100%; margin: 0; }
+  /* big monitors and TVs: draw everything larger instead of leaving the middle of the screen empty */
+  :root { --zoom: 1; zoom: var(--zoom); }
+  @media (min-width: 1500px) and (min-height: 830px) { :root { --zoom: 1.12; } }
+  @media (min-width: 1700px) and (min-height: 930px) { :root { --zoom: 1.25; } }
+  @media (min-width: 1880px) and (min-height: 1030px) { :root { --zoom: 1.36; } }
+  @media (min-width: 2400px) and (min-height: 1280px) { :root { --zoom: 1.75; } }
+  @media (min-width: 3000px) and (min-height: 1600px) { :root { --zoom: 2.2; } }
   body {
     background: var(--night); color: var(--cream);
     font-family: var(--font); font-weight: 550; font-size: 15px; line-height: 1.4;

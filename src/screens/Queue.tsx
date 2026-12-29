@@ -6,6 +6,7 @@ import { useNav } from '../app/nav';
 import { api, errorText, joinOnline, startLocal } from '../app/services';
 import { offlineSetup, quickSeats } from '../app/setup';
 import { readyTeam, useMyTeam } from '../app/useMyTeam';
+import { useNewGame } from '../app/useNewGame';
 
 const POLL_MS = 1500;
 
@@ -58,10 +59,12 @@ export default function Queue() {
     };
   }, [attempt, handle]);
 
-  const computer = () => {
-    replace('home');
-    startLocal(offlineSetup({ format: 'blitz', tournament: 'knockout', seats: quickSeats(mine.current), difficulty: 'normal' }));
-  };
+  const [ask, newGameDialog] = useNewGame();
+  const computer = () =>
+    ask(() => {
+      replace('home');
+      startLocal(offlineSetup({ format: 'blitz', tournament: 'knockout', seats: quickSeats(mine.current), difficulty: 'normal' }));
+    });
 
   const players = ticket?.players ?? [];
   const max = ticket?.max ?? 6;
@@ -142,6 +145,7 @@ export default function Queue() {
       }
     >
       {body}
+      {newGameDialog}
     </Screen>
   );
 }

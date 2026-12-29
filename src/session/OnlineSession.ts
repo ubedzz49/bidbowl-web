@@ -39,6 +39,8 @@ export interface OnlineSessionOptions {
 const OPEN = 1;
 const MAX_TRIES = 10;
 const PING_MS = 8000;
+/** silence this long means the line is dead even if the socket still looks open, as after a switch from wifi to mobile data */
+const SILENCE_MS = 18_000;
 /** close reasons that no reconnect can fix */
 const FINAL = /replaced|abandon|finish|gone|kick|invalid/i;
 
@@ -54,6 +56,7 @@ export class OnlineSession implements GameSession {
   private seq = -1;
   private tries = 0;
   private dead = false;
+  private heardAt = 0;
   private retry: ReturnType<typeof setTimeout> | null = null;
   private ping: ReturnType<typeof setInterval> | null = null;
   private ready: { resolve(s: OnlineSession): void; reject(e: Error): void } | null = null;
@@ -72,6 +75,10 @@ export class OnlineSession implements GameSession {
     return new Promise((resolve, reject) => {
       session.ready = { resolve, reject };
       session.open();
+      if (typeof window !== 'undefined') {
+        window.addEventListener('offline', session.onOffline);
+        window.addEventListener('online', session.onOnline);
+      }
     });
   }
 
@@ -102,8 +109,28 @@ export class OnlineSession implements GameSession {
     this.write({ t: 'emote', key });
   }
 
-  leave(): void {
+  private onOffline = (): void => {
+    if (this.snapshot && this.socket) this.lost();
+  };
+
+  /** Back on a network: try now rather than after the rest of the wait. */
+  private onOnline = (): void => {
+    if (this.dead || !this.retry) return;
+    clearTimeout(this.retry);
+    this.retry = null;
+    this.tries = 1;
+    void this.reconnect();
+  };
+
+  private unplug(): void {
     this.dead = true;
+    if (typeof window === 'undefined') return;
+    window.removeEventListener('offline', this.onOffline);
+    window.removeEventListener('online', this.onOnline);
+  }
+
+  leave(): void {
+    this.unplug();
     this.stopTimers();
     this.drop();
     this.changeListeners.clear();
@@ -178,7 +205,7 @@ export class OnlineSession implements GameSession {
   }
 
   private end(why: string): void {
-    this.dead = true;
+    this.unplug();
     this.stopTimers();
     this.drop();
     this.set({ connection: 'closed' });
@@ -192,7 +219,10 @@ export class OnlineSession implements GameSession {
     this.changeListeners.forEach((l) => l());
   }
 
-  private sendPing = (): void => void this.write({ t: 'ping', ts: Date.now() });
+  private sendPing = (): void => {
+    if (Date.now() - this.heardAt > SILENCE_MS) return this.lost();
+    this.write({ t: 'ping', ts: Date.now() });
+  };
 
   private receive(raw: unknown): void {
     let msg: ServerMessage;
@@ -201,6 +231,7 @@ export class OnlineSession implements GameSession {
     } catch {
       return;
     }
+    this.heardAt = Date.now();
     switch (msg.t) {
       case 'hello':
         this.tries = 0;

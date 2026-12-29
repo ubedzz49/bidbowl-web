@@ -8,7 +8,7 @@ import type { Room } from '../api/types';
 import { Offline, Screen } from '../app/layout';
 import { useNav } from '../app/nav';
 import { api, errorText, joinOnline, useGame } from '../app/services';
-import { TeamEditor } from '../app/TeamEditor';
+import { TeamEditor, nameProblem } from '../app/TeamEditor';
 import { readyTeam, useMyTeam } from '../app/useMyTeam';
 import { useProfile } from '../store/profile';
 import { FORMATS } from './Setup';
@@ -27,6 +27,8 @@ function Lobby() {
   const [error, setError] = useState<string | null>(null);
 
   const create = useCallback(async () => {
+    const problem = nameProblem(team.name);
+    if (problem && !auto) return setError(`Team name: ${problem}`);
     setBusy('create');
     setError(null);
     try {
@@ -36,7 +38,7 @@ function Lobby() {
       setError(errorText(e));
       setBusy(null);
     }
-  }, [team, format, replace]);
+  }, [team, format, replace, auto]);
 
   // portal "instant multiplayer": the player expects a lobby at once
   const autoDone = useRef(false);
@@ -50,6 +52,8 @@ function Lobby() {
   const join = () => {
     const clean = cleanRoomCode(code);
     if (!clean) return setError('A room code is 6 letters and numbers.');
+    const problem = nameProblem(team.name);
+    if (problem) return setError(`Team name: ${problem}`);
     replace('room', { code: clean });
   };
 

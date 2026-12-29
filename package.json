@@ -12,6 +12,7 @@
     "build:web": "vite build",
     "build:app": "vite build --mode app",
     "build:crazygames": "vite build --mode crazygames",
+    "build:demo": "vite build --mode demo",
     "build:all": "npm run build:web && npm run build:crazygames && npm run build:app",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

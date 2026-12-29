@@ -6,8 +6,9 @@ import { useNav } from '../app/nav';
 import { api, discardSave, joinOnline, resumeLocal, startLocal, useGame } from '../app/services';
 import { offlineSetup, quickSeats } from '../app/setup';
 import { Disclaimer, Logo, Screen, TABS, Wordmark } from '../app/layout';
-import { TeamEditor } from '../app/TeamEditor';
+import { TeamEditor, nameProblem } from '../app/TeamEditor';
 import { readyTeam, useMyTeam } from '../app/useMyTeam';
+import { useNewGame } from '../app/useNewGame';
 import { useProfile } from '../store/profile';
 
 function Mode({ icon, title, text, onClick, tone = 'cream', note }: { icon: IconName; title: string; text: string; onClick(): void; tone?: 'cream' | 'turf'; note?: string }) {
@@ -31,7 +32,17 @@ export default function Home() {
   const { seenIntro, set } = useProfile();
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const [live, setLive] = useState<GameTicket | null>(null);
+  const [live, setLive] = useState<{ game: GameTicket; roomCode?: string } | null>(null);
+  const [ask, newGameDialog] = useNewGame();
+  const doneEditing = () => {
+    const problem = nameProblem(team.name);
+    if (problem) {
+      const usable = readyTeam(team);
+      setTeam(usable);
+      toast(`${problem}. Your team is now ${usable.name}`, 'bad');
+    }
+    setEditing(false);
+  };
   const shell = platform().shell;
   const online = api().enabled;
 
@@ -40,16 +51,16 @@ export default function Home() {
     let alive = true;
     // only for people who have played online before: a first visit makes no requests
     void platform()
-      .loadItem('auth')
-      .then((a) => (a ? api().get<{ game: GameTicket | null }>('/play/active') : null))
-      .then((r) => alive && setLive(r?.game ?? null))
+      .loadItem('online')
+      .then((a) => (a ? api().get<{ game: GameTicket | null; roomCode?: string }>('/play/active') : null))
+      .then((r) => alive && setLive(r?.game ? { game: r.game, roomCode: r.roomCode } : null))
       .catch(() => {});
     return () => void (alive = false);
   }, [online]);
 
   const playNow = () => {
     platform().haptic('heavy');
-    startLocal(offlineSetup({ format: 'blitz', tournament: 'knockout', seats: quickSeats(readyTeam(team)), difficulty: 'normal' }));
+    ask(() => startLocal(offlineSetup({ format: 'blitz', tournament: 'knockout', seats: quickSeats(readyTeam(team)), difficulty: 'normal' })));
   };
   const onlineRoute = (route: 'queue' | 'room') => () => {
     if (!online) return toast('Online play is not available in this build. Play now works without internet.');
@@ -82,7 +93,7 @@ export default function Home() {
               {!live && save && <small>{save.state.teams[save.localSeats[0] ?? 0]?.name}</small>}
             </p>
             {!live && <Button size="sm" variant="ghost" icon="trash" aria-label="Delete saved tournament" onClick={() => setConfirm(true)} />}
-            <Button size="sm" variant="brass" onClick={live ? () => void joinOnline(live, 'queue') : resumeLocal}>
+            <Button size="sm" variant="brass" onClick={live ? () => void joinOnline(live.game, live.roomCode ? 'room' : 'queue', live.roomCode) : resumeLocal}>
               {live ? 'Rejoin' : 'Resume'}
             </Button>
           </Card>
@@ -113,7 +124,7 @@ export default function Home() {
         </div>
       </div>
 
-      <Sheet open={editing} title="Your team" onClose={() => setEditing(false)} footer={<Button variant="brass" onClick={() => setEditing(false)}>Done</Button>}>
+      <Sheet open={editing} title="Your team" onClose={doneEditing} footer={<Button variant="brass" disabled={!!nameProblem(team.name)} onClick={doneEditing}>Done</Button>}>
         <TeamEditor team={team} onChange={setTeam} />
       </Sheet>
       <Modal
@@ -144,6 +155,7 @@ export default function Home() {
         <p>Buy a squad under the hammer, then captain it through the tournament.</p>
         <Disclaimer />
       </Modal>
+      {newGameDialog}
     </Screen>
   );
 }

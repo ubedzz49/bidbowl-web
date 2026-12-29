@@ -18,7 +18,7 @@ const walk = (dir: string): string[] =>
   });
 
 /** HTML tweaks per target, plus the precaching service worker for the website build. */
-function target(platform: PlatformKind): Plugin {
+function target(platform: PlatformKind, demo: boolean): Plugin {
   let outDir = 'dist';
   return {
     name: 'bidbowl-target',
@@ -32,10 +32,10 @@ function target(platform: PlatformKind): Plugin {
           tags: [{ tag: 'script', attrs: { src: 'https://sdk.crazygames.com/crazygames-sdk-v3.js' }, injectTo: 'head' }],
         };
       }
-      return platform === 'native' ? html.replace(/\s*<!-- web-only -->[\s\S]*?<!-- \/web-only -->/g, '') : html;
+      return platform === 'native' || demo ? html.replace(/\s*<!-- web-only -->[\s\S]*?<!-- \/web-only -->/g, '') : html;
     },
     closeBundle() {
-      if (platform !== 'web') return;
+      if (platform !== 'web' || demo) return;
       const files = walk(outDir)
         .map((f) => relative(outDir, f).split('\\').join('/'))
         .filter((f) => f !== 'sw.js' && !f.endsWith('.map') && !/latin-ext|vietnamese/.test(f));
@@ -51,13 +51,15 @@ function target(platform: PlatformKind): Plugin {
 
 export default defineConfig(({ mode }) => {
   const platform = platformFor(mode);
+  // the website without a server, for a static page in any folder
+  const demo = mode === 'demo';
   return {
-    base: platform === 'web' ? '/' : './',
-    plugins: [react(), tailwindcss(), target(platform)],
+    base: platform === 'web' && !demo ? '/' : './',
+    plugins: [react(), tailwindcss(), target(platform, demo)],
     define: { __PLATFORM__: JSON.stringify(platform) },
     server: { port: 5201, proxy: { '/api': { target: 'http://127.0.0.1:8095', ws: true } } },
     build: {
-      outDir: platform === 'crazygames' ? 'dist-crazygames' : platform === 'native' ? 'dist-app' : 'dist',
+      outDir: demo ? 'dist-demo' : platform === 'crazygames' ? 'dist-crazygames' : platform === 'native' ? 'dist-app' : 'dist',
       emptyOutDir: true,
       target: 'es2022',
     },

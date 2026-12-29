@@ -119,6 +119,7 @@ export class ApiClient {
     this.auth = null;
     await this.opts.platform.saveItem('auth', null);
     await this.opts.platform.saveItem('device', null);
+    await this.opts.platform.saveItem('online', null);
   }
 
   private async call<T>(method: string, path: string, body?: unknown, opts: { public?: boolean } = {}): Promise<T> {
@@ -152,6 +153,8 @@ export class ApiClient {
 
   private async store(auth: Auth): Promise<Auth> {
     this.auth = { ...auth, expiresAt: toMillis(auth.expiresAt) };
+    // lets the home screen look for a match to rejoin without logging in first-time visitors
+    await this.opts.platform.saveItem('online', '1');
     if (this.opts.rememberLogin !== false) await this.opts.platform.saveItem('auth', JSON.stringify(this.auth));
     return this.auth;
   }

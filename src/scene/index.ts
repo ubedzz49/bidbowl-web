@@ -62,6 +62,8 @@ export function createMatchScene(canvas: HTMLCanvasElement, opts: MatchSceneOpti
   const resize = () => {
     const w = canvas.clientWidth || canvas.width || 1;
     const h = canvas.clientHeight || canvas.height || 1;
+    const k = canvas.clientWidth ? canvas.getBoundingClientRect().width / w || 1 : 1; // page zoom on big screens
+    renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * k, QUALITY[quality].pixelRatio));
     renderer.setSize(w, h, false);
     rig.camera.aspect = w / h;
     rig.camera.updateProjectionMatrix();

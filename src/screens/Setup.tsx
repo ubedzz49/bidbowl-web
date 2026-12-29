@@ -7,6 +7,7 @@ import { startLocal } from '../app/services';
 import { offlineSetup, resizeSeats, type Difficulty, type SeatDraft } from '../app/setup';
 import { nameProblem, TeamEditor } from '../app/TeamEditor';
 import { readyTeam, useMyTeam } from '../app/useMyTeam';
+import { useNewGame } from '../app/useNewGame';
 import { useProfile } from '../store/profile';
 
 export const FORMATS: { id: FormatId; label: string; text: string }[] = [
@@ -33,6 +34,7 @@ export default function Setup() {
   const blocked = problems.find(Boolean) ?? (humans === 0 ? 'At least one team needs a human captain.' : null);
   const update = (i: number, patch: Partial<SeatDraft>) => setSeats((all) => all.map((s, j) => (j === i ? { ...s, ...patch } : s)));
 
+  const [ask, newGameDialog] = useNewGame();
   const start = () => {
     const mine = seats.find((s) => s.human)!;
     setTeam(readyTeam({ name: mine.name, color: mine.color, emblem: mine.emblem }));
@@ -48,7 +50,7 @@ export default function Setup() {
           <p className="hint" data-bad={!!blocked}>
             {blocked ?? `${seats.length} teams, ${humans} ${humans === 1 ? 'person' : 'people'}, ${rulesFor(format).overs} overs`}
           </p>
-          <Button variant="brass" size="lg" icon="gavel" disabled={!!blocked} onClick={start}>
+          <Button variant="brass" size="lg" icon="gavel" disabled={!!blocked} onClick={() => ask(start)}>
             Start auction
           </Button>
         </>
@@ -101,6 +103,7 @@ export default function Setup() {
       <Sheet open={editing !== null} title="Team" onClose={() => setEditing(null)} footer={<Button variant="brass" onClick={() => setEditing(null)}>Done</Button>}>
         {editing !== null && seats[editing] && <TeamEditor team={seats[editing]} others={seats.filter((_, j) => j !== editing)} onChange={(t) => update(editing, t)} />}
       </Sheet>
+      {newGameDialog}
     </Screen>
   );
 }

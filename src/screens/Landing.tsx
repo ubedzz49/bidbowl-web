@@ -5,6 +5,7 @@ import { useNav } from '../app/nav';
 import { startLocal } from '../app/services';
 import { offlineSetup, quickSeats } from '../app/setup';
 import { readyTeam, useMyTeam } from '../app/useMyTeam';
+import { useNewGame } from '../app/useNewGame';
 
 const Hero = lazy(() => import('./LandingHero'));
 
@@ -30,10 +31,12 @@ export default function Landing() {
     return () => clearTimeout(t);
   }, []);
 
-  const playNow = () => startLocal(offlineSetup({ format: 'blitz', tournament: 'knockout', seats: quickSeats(readyTeam(team)), difficulty: 'normal' }));
+  const [ask, newGameDialog] = useNewGame();
+  const playNow = () => ask(() => startLocal(offlineSetup({ format: 'blitz', tournament: 'knockout', seats: quickSeats(readyTeam(team)), difficulty: 'normal' })));
 
   return (
     <div className="landing">
+      {newGameDialog}
       <section className="hero">
         <Backdrop />
         {hero && (

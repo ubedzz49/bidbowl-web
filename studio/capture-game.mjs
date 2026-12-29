@@ -52,22 +52,27 @@ await press('.play-now');
 await skip(1500);
 for (let l = 0; l < +lots; l++) {
   mark(`lot ${l}`);
-  for (let i = 0; i < 10; i++) {
+  // three quick bids, then let the hammer fall
+  for (let i = 0; i < 3; i++) {
+    await film(0.5);
     await press('[data-testid^=bid-]');
-    await film(0.6);
+    await film(0.5);
   }
+  mark(`hammer ${l}`);
+  await film(8);
 }
 await press('[data-testid=auto-auction]');
 await skip(1500);
 for (let guard = 0, played = 0; guard < 400 && played < +balls; guard++) {
-  if (await press('[data-testid=ready]')) await skip(800);
+  if (await press('[data-testid=auto-auction]')) await skip(800);
+  else if (await press('[data-testid=ready]')) await skip(800);
   else if (await press('[data-testid=next-match]')) await skip(800);
   else if (await press('[data-testid=lock-lineup]')) await skip(1200);
   else if (await press('[data-testid=toss-bat]')) await skip(1500);
   else if (await press('[data-testid=intent-slog]')) {
     mark(`ball ${played++}: ${(await page.getByTestId('scoreboard').innerText().catch(() => '')).replace(/\s+/g, ' ')}`);
     await film(5);
-  } else if (await press('[data-testid^=delivery-]')) await skip(5000);
+  } else if (await press('[data-testid^=delivery-]')) await skip(4000);
   else if (await press('[data-testid^=pick-]')) await skip(600);
   else if (await press('[data-testid=continue]')) await skip(800);
   else await skip(300);

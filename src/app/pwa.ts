@@ -4,7 +4,7 @@ export const useUpdate = create<{ apply: (() => void) | null }>(() => ({ apply: 
 
 /** Website only: offline play, and a prompt instead of a surprise reload when a new version lands. */
 export function registerServiceWorker(): void {
-  if (__PLATFORM__ !== 'web' || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  if (__PLATFORM__ !== 'web' || !import.meta.env.PROD || import.meta.env.MODE === 'demo' || !('serviceWorker' in navigator)) return;
   const offer = (worker: ServiceWorker) =>
     useUpdate.setState({
       apply: () => {

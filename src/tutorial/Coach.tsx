@@ -1,4 +1,5 @@
 /** Lights up the real control the first time it appears. Offline the clock waits while you read. */
+import { zoomOf } from '../ui/zoom';
 import { useEffect, useState } from 'react';
 import { usePrefs } from '../game/lib/prefs';
 import type { GameSession } from '../session/types';
@@ -29,7 +30,8 @@ export function Coach({ session }: { session: GameSession }) {
       const step = document.querySelector('[aria-modal="true"], .g-cover') ? null : nextStep(seen, (t) => !!find(t));
       if (!step) return setCurrent(null);
       const r = find(step.target)!.getBoundingClientRect();
-      const box = { top: r.top, left: r.left, width: r.width, height: r.height };
+      const k = zoomOf(document.body);
+      const box = { top: r.top / k, left: r.left / k, width: r.width / k, height: r.height / k };
       setCurrent((c) => (c && c.step.id === step.id && JSON.stringify(c.box) === JSON.stringify(box) ? c : { step, box }));
     };
     look();
@@ -56,15 +58,18 @@ export function Coach({ session }: { session: GameSession }) {
 
   if (!current) return null;
   const { step, box } = current;
-  const below = box.top + box.height / 2 < window.innerHeight / 2;
-  const width = Math.min(320, window.innerWidth - 24);
-  const beside = box.height > window.innerHeight * 0.55;
+  const k = zoomOf(document.body);
+  const wide = window.innerWidth / k;
+  const high = window.innerHeight / k;
+  const below = box.top + box.height / 2 < high / 2;
+  const width = Math.min(320, wide - 24);
+  const beside = box.height > high * 0.55;
   const left = beside
-    ? box.left + box.width + width + 16 < window.innerWidth
+    ? box.left + box.width + width + 16 < wide
       ? box.left + box.width + 12
-      : Math.max(12, window.innerWidth - width - 12)
-    : Math.max(12, Math.min(window.innerWidth - width - 12, box.left + box.width / 2 - width / 2));
-  const place = beside ? { top: 12 } : below ? { top: box.top + box.height + 12 } : { bottom: window.innerHeight - box.top + 12 };
+      : Math.max(12, wide - width - 12)
+    : Math.max(12, Math.min(wide - width - 12, box.left + box.width / 2 - width / 2));
+  const place = beside ? { top: 12 } : below ? { top: box.top + box.height + 12 } : { bottom: high - box.top + 12 };
   return (
     <div className="g-coach">
       <div className="g-coach-light" style={{ top: box.top - 6, left: box.left - 6, width: box.width + 12, height: box.height + 12 }} />

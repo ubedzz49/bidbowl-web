@@ -112,6 +112,21 @@ describe('OnlineSession', () => {
     expect(sockets).toHaveLength(1);
   });
 
+  it('notices a dead line that still looks open, and hurries when the network returns', async () => {
+    const s = await connect();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(s.getSnapshot().connection).toBe('reconnecting');
+    const before = sockets.length;
+    window.dispatchEvent(new Event('online'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sockets.length).toBeGreaterThanOrEqual(before);
+    sockets.at(-1)!.say(hello());
+    expect(s.getSnapshot().connection).toBe('ok');
+    window.dispatchEvent(new Event('offline'));
+    expect(s.getSnapshot().connection).toBe('reconnecting');
+    s.leave();
+  });
+
   it('stops for good when left', async () => {
     const s = await connect();
     s.leave();

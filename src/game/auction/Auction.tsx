@@ -1,3 +1,5 @@
+import { keyOnControl } from '../../ui/keys';
+import { zoomOf } from '../../ui/zoom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lot, Team } from '@bidbowl/engine';
 import { Button, Card, Flag, Icon, Meter, Money, Portrait, RingTimer, RoleIcon, Sheet, TeamBadge, useNow } from '../../ui';
@@ -164,8 +166,9 @@ function Slam({ ctl, lot }: { ctl: Ctl; lot: Lot }) {
     if (!el?.animate || !target) return;
     const from = el.getBoundingClientRect();
     const to = target.getBoundingClientRect();
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const k = zoomOf(el);
+    const dx = (to.left + to.width / 2 - (from.left + from.width / 2)) / k;
+    const dy = (to.top + to.height / 2 - (from.top + from.height / 2)) / k;
     const run = el.animate(
       [{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(.12)`, opacity: 0.3 }],
       { duration: 450, delay: Math.max(0, ctl.view.rules.ms.lotResult - 550), easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' },
@@ -268,6 +271,7 @@ export function Auction({ ctl }: { ctl: Ctl }) {
       const seat = seatForKey(e.key, local);
       if (seat !== null) bid(seat);
       else if (only !== null && (e.code === 'Space' || e.key === 'Enter')) {
+        if (keyOnControl(e)) return;
         e.preventDefault();
         bid(only);
       } else if (only !== null && e.key.toLowerCase() === 'p' && view.auction.lot?.status === 'open') session.send({ type: 'PASS', seat: only });

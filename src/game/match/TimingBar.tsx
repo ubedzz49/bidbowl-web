@@ -1,3 +1,4 @@
+import { keyOnControl } from '../../ui/keys';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../ui';
 import { markerAt, timingValue } from '../lib/timing';
@@ -28,7 +29,7 @@ export function TimingBar({ sweepMs, onTap, onCancel }: { sweepMs: number; onTap
   handler.current = tap;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' && e.key !== 'Enter') return;
+      if ((e.code !== 'Space' && e.key !== 'Enter') || keyOnControl(e)) return;
       e.preventDefault();
       if (!e.repeat) handler.current();
     };
