@@ -1,6 +1,6 @@
 import { keyOnControl } from '../../ui/keys';
 import { zoomOf } from '../../ui/zoom';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Lot, Team } from '@bidbowl/engine';
 import { Button, Card, Flag, Icon, Meter, Money, Portrait, RingTimer, RoleIcon, Sheet, TeamBadge, useNow } from '../../ui';
 import { TeamName, type Ctl } from '../common';
@@ -37,7 +37,7 @@ function LotCard({ ctl, lot }: { ctl: Ctl; lot: Lot }) {
         <span className={`g-tier g-tier-${p.tier}`}>{p.tier}</span>
       </div>
       <div className="g-lot-info">
-        <h2 className="bb-display g-lot-name">{p.name}</h2>
+        <LotName name={p.name} />
         <p className="g-lot-role">
           <RoleIcon role={p.role} size={18} />
           {ROLE_NAME[p.role]}
@@ -152,6 +152,29 @@ function SaleLog({ ctl, limit }: { ctl: Ctl; limit?: number }) {
         );
       })}
     </ul>
+  );
+}
+
+/** The name in the largest size at which its longest word still fits on one line. */
+function LotName({ name }: { name: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.setProperty('--fit', '1');
+      const over = el.scrollWidth / Math.max(1, el.clientWidth);
+      if (over > 1) el.style.setProperty('--fit', String(Math.max(0.5, 0.98 / over)));
+    };
+    fit();
+    void document.fonts?.ready.then(fit);
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [name]);
+  return (
+    <h2 ref={ref} className="bb-display g-lot-name">
+      {name}
+    </h2>
   );
 }
 

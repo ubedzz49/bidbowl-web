@@ -109,7 +109,7 @@ button.g-row:disabled { opacity: .5; }
 .g-tier-elite { background: var(--leather); color: #fff; }
 .g-tier-gold { background: #dcb23c; }
 .g-lot-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.g-lot-name { font-size: clamp(19px, 4.6cqw, 34px); overflow-wrap: break-word; }
+.g-lot-name { font-size: calc(clamp(19px, 4.6cqw, 34px) * var(--fit, 1)); width: 100%; min-width: 0; }
 .g-lot-role { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; font-weight: 750; font-size: 14px; text-transform: none; }
 .g-stats { display: flex; flex-direction: column; gap: 3px; margin: 2px 0; }
 .g-stats > div { display: grid; grid-template-columns: 36px 28px minmax(0, 1fr); align-items: center; gap: 6px; font-size: 13px; font-weight: 750; }
@@ -426,7 +426,7 @@ button.g-row:disabled { opacity: .5; }
 @media (min-width: 1100px) and (min-height: 680px) {
   .g-root .g-lot { width: min(100%, 800px); padding: 22px; gap: 14px 28px; }
   .g-lot-face .bb-portrait { width: clamp(150px, 34cqh, 220px); }
-  .g-lot-name { font-size: 42px; }
+  .g-lot-name { font-size: calc(42px * var(--fit, 1)); }
   .g-lot-role { font-size: 17px; }
   .g-stats > div { font-size: 16px; }
   .g-lot-temper { font-size: 15px; }
