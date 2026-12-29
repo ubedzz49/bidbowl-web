@@ -130,7 +130,7 @@ button.g-row:disabled { opacity: .5; }
 .g-holder { font-size: 13px; max-width: 100%; display: flex; }
 .g-hammer-ring { display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 850; }
 .g-hammer-ring.g-urgent { color: #ff8d7d; }
-@container (max-width: 420px) {
+@container ((max-width: 420px) or ((max-width: 600px) and (min-height: 360px))) {
   .g-root .g-lot { grid-template-columns: auto minmax(0, 1fr); }
   .g-lot-money { grid-column: 1 / -1; flex-direction: row; justify-content: space-around; border-top: 1px dashed var(--edge); padding-top: 6px; }
   .g-lot-face .bb-portrait { width: clamp(84px, 32cqw, 150px) !important; }

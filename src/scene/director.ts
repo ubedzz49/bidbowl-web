@@ -92,7 +92,7 @@ export class Director {
   clear() {
     this.timeline = null;
     this.result = null;
-    this.nonStriker.mesh.visible = this.bowler.mesh.visible = true;
+    for (const c of this.all()) c.mesh.visible = true;
     this.party = null;
     this.lastT = -1;
     this.cameraIndex = -1;
@@ -184,7 +184,12 @@ export class Director {
     this.cameraIndex = index;
     this.lastT = t;
     // The close-up of the umpire is a separate camera: anyone between it and him is left out.
-    for (const c of [this.nonStriker, this.bowler]) c.mesh.visible = cue.shot !== 'umpire';
+    const [ux, , uz] = UMPIRE_POS, ax = Math.sin(UMPIRE_CAM), az = Math.cos(UMPIRE_CAM);
+    for (const c of this.all()) {
+      const dx = c.mesh.position.x - ux, dz = c.mesh.position.z - uz, along = Math.abs(dx * ax + dz * az), aside = Math.abs(dx * az - dz * ax);
+      const between = c !== this.umpire && aside < 1.1 + along * 0.12;
+      c.mesh.visible = cue.shot !== 'umpire' || !between;
+    }
     const fast = cue.shot === 'follow' || cue.shot === 'boundary' || cue.shot === 'run';
     return { framing: this.framing(cue.shot, tl, t), camSpeed: fast ? 8.5 : cue.shot === 'bat' ? 7 : 4, cut: changed && !!cue.cut, shot: cue.shot };
   }

@@ -1,5 +1,5 @@
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
-import type { Vec3 } from './field';
+import { BOUNDARY, type Vec3 } from './field';
 
 /** Part of the screen (normalised device coords) that the HUD leaves free: top 16% and bottom 30% are covered. */
 const SAFE = { x: 0.9, top: 0.64, bottom: -0.36 };
@@ -46,6 +46,42 @@ export function fit(f: Framing, aspect: number): Placed {
   return { pos, dir, fov };
 }
 
+/** The camera stands on the grass side of the stands. */
+const INSIDE = BOUNDARY + 1.5;
+const WIDEST = 66;
+
+/**
+ * A tall screen needs so much distance for a big hit that the lens would end up behind the crowd. Then it
+ * stays at the rope, opens up and turns so the points fill the screen, favouring the first one (the ball).
+ */
+export function keepInside(f: Framing, want: Placed, aspect: number): Placed {
+  if (Math.hypot(want.pos.x, want.pos.z) <= INSIDE) return want;
+  const pos = want.pos.clone();
+  const flat = Math.hypot(want.dir.x, want.dir.z), fx = want.dir.x / flat, fz = want.dir.z / flat;
+  // straight ahead until the rope; if the line misses the ground, the nearest spot on the rope
+  const b = pos.x * fx + pos.z * fz, c = pos.x ** 2 + pos.z ** 2 - INSIDE ** 2, root = b * b - c;
+  if (root > 0 && b < 0) { const go = -b - Math.sqrt(root); pos.x += fx * go; pos.z += fz * go; }
+  else { const k = INSIDE / Math.hypot(pos.x, pos.z); pos.x *= k; pos.z *= k; }
+  pos.y = Math.min(12, Math.max(4, pos.y));
+
+  const base = Math.atan2(fx, fz);
+  const seen = f.points.map(([x, y, z]) => {
+    const turn = Math.atan2(x - pos.x, z - pos.z) - base;
+    return [Math.atan2(Math.sin(turn), Math.cos(turn)), Math.atan2(y - pos.y, Math.hypot(x - pos.x, z - pos.z))] as const;
+  });
+  const range = (i: 0 | 1) => { const all = seen.map((q) => q[i]); return [Math.min(...all), Math.max(...all)] as const; };
+  const [x0, x1] = range(0), [y0, y1] = range(1);
+  const tall = SAFE.top - SAFE.bottom;
+  const need = Math.max(Math.tan((x1 - x0) / 2) / (SAFE.x * aspect), Math.tan((y1 - y0) / 2) / (tall / 2));
+  const fov = Math.min(WIDEST, Math.max(want.fov, MathUtils.radToDeg(Math.atan(need) * 2)));
+  const tv = Math.tan(MathUtils.degToRad(fov) / 2);
+  // what does not fit is lost on the side away from the ball
+  const aim = (lo: number, hi: number, ball: number, half: number) => (hi - lo <= half * 2 ? (lo + hi) / 2 : Math.max(lo + half, Math.min(hi - half, ball)));
+  const yaw = base + aim(x0, x1, seen[0]![0], Math.atan(SAFE.x * tv * aspect));
+  const pitch = aim(y0, y1, seen[0]![1], Math.atan((tall / 2) * tv)) - Math.atan(((SAFE.top + SAFE.bottom) / 2) * tv);
+  return { pos, fov, dir: new Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)) };
+}
+
 export class CameraRig {
   readonly camera = new PerspectiveCamera(30, 1, 0.5, 700);
   private pos = new Vector3(0, 9, 34);
@@ -60,7 +96,7 @@ export class CameraRig {
 
   update(f: Framing, dt: number, speed = 4.5) {
     this.time += dt;
-    const target = fit(f, this.camera.aspect);
+    const target = keepInside(f, fit(f, this.camera.aspect), this.camera.aspect);
     // Never let the lens dip into the turf.
     target.pos.y = Math.max(1.2, target.pos.y);
     // Swinging round to a shot that faces another way would sweep over bare grass: cut to it, as television does.
