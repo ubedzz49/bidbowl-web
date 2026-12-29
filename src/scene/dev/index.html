@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scene harness</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #10231d; font: 12px system-ui; color: #fbf1dc; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      #ui { position: fixed; left: 4px; bottom: 4px; right: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+      button { font: inherit; padding: 4px 8px; }
+      #stats { position: fixed; top: 4px; left: 4px; }
+      body.clean #ui, body.clean #stats { display: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div id="stats"></div>
+    <div id="ui"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

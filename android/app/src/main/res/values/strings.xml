@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bid &amp; Bowl</string>
+    <string name="title_activity_main">Bid &amp; Bowl</string>
+    <string name="package_name">com.bidandbowl.game</string>
+    <string name="custom_url_scheme">com.bidandbowl.game</string>
+</resources>

@@ -1,0 +1,35 @@
+:root {
+  --night: #10231d;
+  --turf: #1c5a3e;
+  --turf-lit: #2f8557;
+  --dusk: #f0875a;
+  --cream: #fbf1dc;
+  --cream-2: #f0e0bf;
+  --brass: #e8ae3c;
+  --leather: #c5352c;
+  --sky: #4c9bd6;
+  --silver: #9fae9f;
+  --radius-card: 18px;
+  --line: 3px solid var(--night);
+  --drop: 0 6px 0 var(--night);
+  --font: 'Archivo Variable', system-ui, sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-turf: var(--turf);
+  --color-turf-lit: var(--turf-lit);
+  --color-dusk: var(--dusk);
+  --color-cream: var(--cream);
+  --color-cream-2: var(--cream-2);
+  --color-brass: var(--brass);
+  --color-leather: var(--leather);
+  --color-sky: var(--sky);
+  --color-silver: var(--silver);
+  --radius-card: 18px;
+  --font-sans: var(--font);
+}
