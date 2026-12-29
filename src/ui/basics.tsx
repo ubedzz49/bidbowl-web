@@ -93,20 +93,21 @@ export function RingTimer({ endsAt, total, now, size = 72 }: { endsAt: number; t
   const c = 2 * Math.PI * r;
   return (
     <svg className={cx('bb-ring', urgent && 'bb-ring-urgent')} width={size} height={size} viewBox="0 0 48 48" role="timer" aria-label={`${Math.ceil(left / 1000)} seconds left`}>
-      <circle cx="24" cy="24" r="22.5" fill="var(--cream)" stroke="var(--night)" strokeWidth="2" />
-      <circle cx="24" cy="24" r={r} fill="none" stroke="var(--cream-2)" strokeWidth="5" />
+      <circle cx="24" cy="24" r="22.5" fill="#0f1c1f" stroke="rgb(255 240 205 / .22)" strokeWidth="1" />
+      <circle cx="24" cy="24" r={r} fill="none" stroke="rgb(255 246 222 / .12)" strokeWidth="4" />
       <circle
         cx="24"
         cy="24"
         r={r}
         fill="none"
-        stroke={urgent ? 'var(--leather)' : 'var(--brass)'}
-        strokeWidth="5"
+        stroke={urgent ? '#ff6a57' : '#ffcf6b'}
+        strokeWidth="4"
+        strokeLinecap="round"
         strokeDasharray={c}
         strokeDashoffset={c * (1 - frac)}
         transform="rotate(-90 24 24)"
       />
-      <text x="24" y="29.5" textAnchor="middle" fontSize="16" fontWeight="900" fill="var(--night)" className="bb-num">
+      <text x="24" y="29.5" textAnchor="middle" fontSize="16" fontWeight="900" fill={urgent ? '#ff9b8c' : 'var(--cream)'} className="bb-num">
         {Math.ceil(left / 1000)}
       </text>
     </svg>

@@ -5,7 +5,7 @@ import type { Segment } from './paths';
 
 export type ShotStyle = 'defend' | 'push' | 'drive' | 'pull' | 'loft' | 'leave' | 'stumped';
 export type CameraShot = 'bowl' | 'bat' | 'follow' | 'boundary' | 'wicket' | 'catch' | 'umpire' | 'run';
-export type FieldAction = 'collect' | 'dive' | 'catch' | 'highCatch' | 'stump';
+export type FieldAction = 'collect' | 'dive' | 'catch' | 'highCatch' | 'stump' | 'watch';
 export type Who = number | 'keeper' | 'bowler';
 
 export interface Move {
@@ -84,10 +84,31 @@ function nearestFielder(target: Vec3, pool: readonly number[] = FIELDERS.map((_,
   return best;
 }
 
+/** A fielder flat out, metres a second. */
+const SPRINT = 8.5;
+
+/** How far a fielder gets towards `to` in `seconds`, and whether that is all the way. */
+function chase(who: number, to: Vec3, seconds: number): { to: Vec3; there: boolean } {
+  const home = FIELDERS[who]!, d = dist2d(home, to), k = Math.min(1, (SPRINT * seconds) / Math.max(d, 0.01));
+  const p = mix(home, to, k);
+  return { to: [p[0], 0, p[2]], there: d * (1 - k) < 1.5 };
+}
+
 const at = (from: Vec3, angle: number, d: number, y = 0.09): Vec3 => {
   const p = add(from, mul(direction(angle), d));
   return [p[0], y, p[2]];
 };
+
+/** The point of the ball's path, between two depths, that a fielder can get to soonest. */
+function meet(angle: number, near: number, far: number, y: number, pool?: readonly number[]): { spot: Vec3; who: number } {
+  let best: { spot: Vec3; who: number; d: number } | null = null;
+  for (let i = 0; i <= 8; i++) {
+    const spot = at(BATTER_POS, angle, near + ((far - near) * i) / 8, y), who = nearestFielder(spot, pool);
+    const d = dist2d(FIELDERS[who]!, spot);
+    if (!best || d < best.d) best = { spot, who, d };
+  }
+  return best!;
+}
 
 /** Distance from `from` along `angle` to the circle of radius `r` around the middle of the pitch. */
 function toRadius(from: Vec3, angle: number, r: number): number {
@@ -108,7 +129,7 @@ export function buildTimeline(b: BallResult, durationMs: number, ctx: TimelineCo
   // Natural lengths in seconds; squeezed or relaxed to fit the slot.
   const runupN = style === 'pace' ? 1.45 : 1.05;
   const flightN = FLIGHT[delivery] * (style === 'spin' ? 1.12 : 1);
-  const postN = b.wicket ? 2.2 : b.runs >= 6 ? 2.3 : b.runs === 4 ? 2.0 : runCount > 1 ? 0.9 + runCount * 0.55 : 1.3;
+  const postN = b.wicket === 'runout' ? 1.2 + runCount * 1.4 : b.wicket ? 2.2 : b.runs >= 6 ? 2.3 : b.runs === 4 ? 2.0 : runCount ? 0.7 + runCount * 1.25 : 1.3;
   const total = runupN + flightN + postN;
   const k = Math.min(1, duration / total);
   let flight = Math.max(flightN * k, Math.min(0.3, duration * 0.28));
@@ -210,9 +231,9 @@ export function buildTimeline(b: BallResult, durationMs: number, ctx: TimelineCo
       tl.impact = [keeper[0] - 0.8, 1, keeper[2]];
     } else {
       const reach = clamp(14 + b.power * 14, 12, BOUNDARY - 4);
-      const spot = at(BATTER_POS, b.angle, Math.min(reach, toRadius(BATTER_POS, b.angle, BOUNDARY - 3)), 2.1);
+      const edge = toRadius(BATTER_POS, b.angle, BOUNDARY - 3);
+      const { spot, who } = meet(b.angle, Math.min(reach - 4, edge), Math.min(reach + 4, edge), 2.1);
       const tCatch = P(0.5);
-      const who = nearestFielder(spot);
       push(tContact, tCatch, contact, spot, 6 + b.power * 4);
       tl.moves.push({ who, t0: P(0.04), t1: tCatch - post * 0.06, to: [spot[0], 0, spot[2]], act: 'highCatch' });
       tl.held = { t: tCatch, who };
@@ -233,7 +254,8 @@ export function buildTimeline(b: BallResult, durationMs: number, ctx: TimelineCo
     tl.tOutcome = tLand;
     tl.cheer = { t: P(0.1), level: 3 };
     const who = nearestFielder(at(BATTER_POS, b.angle, BOUNDARY), [5, 6, 7, 8, 2, 3]);
-    tl.moves.push({ who, t0: P(0.08), t1: tLand, to: at(BATTER_POS, b.angle, toRadius(BATTER_POS, b.angle, BOUNDARY - 1.5), 0), act: 'collect' });
+    const under = at(BATTER_POS, b.angle, toRadius(BATTER_POS, b.angle, BOUNDARY - 1.5), 0);
+    tl.moves.push({ who, t0: P(0.08), t1: tLand, to: chase(who, under, tLand - P(0.08)).to, act: 'watch' });
     tl.camera.push({ t: tContact + post * 0.03, shot: 'follow' }, { t: tLand, shot: 'boundary' });
     tl.umpire = { t: P(0.68), signal: 'six' };
     tl.camera.push({ t: P(0.68), shot: 'umpire', cut: true });
@@ -245,7 +267,8 @@ export function buildTimeline(b: BallResult, durationMs: number, ctx: TimelineCo
     push(P(0.07), tRope, first, rope, 0, { hops: 4, slow: true });
     push(tRope, tRope + post * 0.06, rope, at(rope, b.angle, 1.4, 0.09), 0.25);
     const who = nearestFielder(mix(BATTER_POS, rope, 0.8), [0, 1, 2, 3, 5, 6, 7, 8]);
-    tl.moves.push({ who, t0: P(0.05), t1: P(0.56), to: at(rope, b.angle, -1.6, 0), act: 'dive' });
+    const run = chase(who, at(rope, b.angle, -1.6, 0), P(0.56) - P(0.05));
+    tl.moves.push({ who, t0: P(0.05), t1: P(0.56), to: run.to, act: run.there ? 'dive' : 'watch' });
     tl.impact = rope;
     tl.tOutcome = tRope;
     tl.cheer = { t: tRope, level: 2 };
@@ -277,11 +300,13 @@ export function buildTimeline(b: BallResult, durationMs: number, ctx: TimelineCo
   } else if (b.runs === 0) {
     // Blocked or straight to a fielder.
     if (shot === 'defend') {
-      const rest = at(contact, b.angle > 90 && b.angle < 270 ? 20 : b.angle, 2.4);
-      push(tContact, P(0.5), contact, rest, 0.12, { slow: true, hops: 2 });
-      tl.moves.push({ who: 'bowler', t0: P(0.15), t1: P(0.62), to: [rest[0], 0, rest[2]], act: 'collect' });
-      tl.held = { t: P(0.66), who: 'bowler' };
-      push(P(0.5), P(0.66), rest, [rest[0], 0.5, rest[2]], 0);
+      // blocked back down the pitch, for the bowler to pick up
+      const side = b.angle > 180 ? b.angle - 360 : b.angle;
+      const rest = at(contact, Math.abs(side) > 90 ? 12 : clamp(side, -24, 24), 9.5);
+      push(tContact, P(0.72), contact, rest, 0.12, { slow: true, hops: 2 });
+      tl.moves.push({ who: 'bowler', t0: P(0.02), t1: P(0.8), to: [rest[0], 0, rest[2]], act: 'collect' });
+      tl.held = { t: P(0.84), who: 'bowler' };
+      push(P(0.72), P(0.84), rest, [rest[0], 0.5, rest[2]], 0);
     } else {
       const spot = at(BATTER_POS, b.angle, Math.min(14, toRadius(BATTER_POS, b.angle, BOUNDARY - 4)));
       const who = nearestFielder(spot);
@@ -292,9 +317,9 @@ export function buildTimeline(b: BallResult, durationMs: number, ctx: TimelineCo
     }
     tl.tOutcome = P(0.45);
   } else {
-    const depth = runCount === 1 ? 13 : runCount === 2 ? 22 : 29;
-    const spot = at(BATTER_POS, b.angle, Math.min(depth, toRadius(BATTER_POS, b.angle, BOUNDARY - 1.5)));
-    const who = nearestFielder(spot, runCount > 1 ? [5, 6, 7, 8, 2, 3] : undefined);
+    const [near, far] = runCount === 1 ? [10, 17] : runCount === 2 ? [18, 27] : [23, 31];
+    const edge = toRadius(BATTER_POS, b.angle, BOUNDARY - 1.5);
+    const { spot, who } = meet(b.angle, Math.min(near!, edge), Math.min(far!, edge), 0.09, runCount > 1 ? [5, 6, 7, 8, 2, 3] : undefined);
     const tPick = P(runCount > 1 ? 0.5 : 0.36);
     const tThrow = tPick + post * 0.1;
     const tBack = P(0.8);

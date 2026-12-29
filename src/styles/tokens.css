@@ -1,6 +1,6 @@
 :root {
-  --night: #10231d;
-  --turf: #1c5a3e;
+  --night: #0c1719;
+  --turf: #14523c;
   --turf-lit: #2f8557;
   --dusk: #f0875a;
   --cream: #fbf1dc;
@@ -8,10 +8,21 @@
   --brass: #e8ae3c;
   --leather: #c5352c;
   --sky: #4c9bd6;
-  --silver: #9fae9f;
+  --silver: #b4c0c2;
+  /* surfaces: dark glass over the stadium, lit from above */
+  --ink: #fbf3e0;
+  --surface: linear-gradient(180deg, rgb(35 54 58 / .94), rgb(20 34 38 / .95));
+  --surface-2: rgb(255 246 222 / .075);
+  --surface-3: rgb(255 246 222 / .14);
+  --well: rgb(5 12 14 / .5);
+  --edge: rgb(255 240 205 / .16);
+  --lift: inset 0 1px 0 rgb(255 255 255 / .1), 0 1px 2px rgb(0 0 0 / .4), 0 10px 24px -8px rgb(0 0 0 / .6);
+  --lift-lg: inset 0 1px 0 rgb(255 255 255 / .12), 0 2px 4px rgb(0 0 0 / .4), 0 26px 60px -12px rgb(0 0 0 / .75);
+  --gold: linear-gradient(180deg, #ffdf8e, #f0b745 46%, #d2912a);
+  --gold-lift: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 -2px 0 rgb(122 74 8 / .35), 0 2px 3px rgb(0 0 0 / .4), 0 12px 26px -8px rgb(232 174 60 / .45);
   --radius-card: 18px;
-  --line: 3px solid var(--night);
-  --drop: 0 6px 0 var(--night);
+  --line: 1px solid var(--edge);
+  --drop: var(--lift);
   --font: 'Archivo Variable', system-ui, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-r: env(safe-area-inset-right, 0px);

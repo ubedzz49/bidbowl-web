@@ -71,7 +71,7 @@ for (let guard = 0, played = 0; guard < 400 && played < +balls; guard++) {
   else if (await press('[data-testid=toss-bat]')) await skip(1500);
   else if (await press('[data-testid=intent-slog]')) {
     mark(`ball ${played++}: ${(await page.getByTestId('scoreboard').innerText().catch(() => '')).replace(/\s+/g, ' ')}`);
-    await film(3);
+    await film(4);
   } else if (await press('[data-testid^=delivery-]')) await skip(4000);
   else if (await press('[data-testid^=pick-]')) await skip(600);
   else if (await press('[data-testid=continue]')) await skip(800);

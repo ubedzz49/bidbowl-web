@@ -36,7 +36,7 @@ scene.setTeams({ color: '#e8ae3c', accent: '#10231d' }, { color: '#2f6fb3', acce
 
 async function play(name: string, ms = 4000) {
   const { style = 'pace', ...rest } = CASES[name]!;
-  scene.setPlayers({ striker: 'asha', nonStriker: 'bilal', bowler: 'chen', bowlStyle: style });
+  scene.setPlayers({ striker: 'Veerat Kohly', nonStriker: 'Rohet Sharmaa', bowler: 'Jaspreet Bumraah', bowlStyle: style });
   log.length = 0;
   await scene.playBall({ ...base, ...rest }, ms);
   log.push('done');

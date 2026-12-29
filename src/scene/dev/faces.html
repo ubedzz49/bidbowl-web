@@ -1,0 +1,6 @@
+<body style="margin:0;background:#0c1719;display:grid;grid-template-columns:repeat(8,200px)"><script type="module">
+import { portrait } from '../portrait';
+const n=['Veerat Kohly','Rohet Sharmaa','Jaspreet Bumraah','MS Dhonee','Hardick Pandia','Deepek Chaher','Rashid Kann','Glen Maxwel','Sunil Naraine','Dail Stayn','Lasit Mallinga','Phill Sault','Devdatt Padikal','Marc Woode','Andrey Russel','Mayenk Yadev'];
+const cols=['#24364a','#e5402a','#2f7de1','#e8ae3c'];
+for (const [i,x] of n.entries()){ const im=new Image(200,200); im.style.background='radial-gradient(circle at 50% 34%,#c9a14a,#5c4a20 50%,#0e191c)'; im.src=await portrait({name:x,role:'BAT',color:cols[i%4],accent:i%4?'#fbf1dc':'#e8ae3c'}); document.body.append(im);} document.title='done';
+</script></body>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { formatOvers, thrives, type BallResult, type Innings, type MatchState } from '@bidbowl/engine';
+import { ballTime, formatOvers, thrives, type BallResult, type Innings, type MatchState } from '@bidbowl/engine';
 import { Button, Icon, Portrait, TeamBadge } from '../../ui';
 import { type Ctl } from '../common';
 import { crowd, haptic, play } from '../lib/fx';
@@ -13,7 +13,7 @@ import { Stage } from './Stage';
 /** LocalSession has no speed setting; the ball time is rule data the running game reads on every ball. */
 function useSpeed(ctl: Ctl) {
   const speed = usePrefs((p) => p.speed);
-  if (ctl.offline) ctl.view.rules.ms.ballAnim = speed === 2 ? 1400 : 2600;
+  if (ctl.offline) ctl.view.rules.ms.ballAnim = speed === 2 ? 1400 : 3000;
   return speed;
 }
 
@@ -147,7 +147,7 @@ export function Match({ ctl, match, onBack, onMenu, extra }: { ctl: Ctl; match: 
   const last = inn.balls[total - 1] ?? null;
   const inAir = animating && shown < total ? last : null;
   const mine = ctl.local.filter((s) => s === match.home || s === match.away);
-  const durationMs = Math.max(600, ctl.view.rules.ms.ballAnim - 200);
+  const durationMs = Math.max(600, ballTime(ctl.view.rules, last ?? undefined) - 200);
 
   useEffect(() => {
     if (!animating) setReveal({ key, shown: total });

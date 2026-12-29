@@ -12,8 +12,8 @@ export const NON_STRIKER_POS: Vec3 = [-1.75, 0, 8.3];
 export const UMPIRE_POS: Vec3 = [-2.3, 0, 12.2];
 export const BOWLER_X = 0.6;
 export const BOWLER_CREASE = 8.9;
-/** Bowling hand at the moment of release, in bowler-local units. */
-export const RELEASE_LOCAL: Vec3 = [-0.27, 1.98, 0.12];
+/** The ball at the moment of release, in bowler-local units. */
+export const RELEASE_LOCAL: Vec3 = [-0.28, 2.05, 0.16];
 export const RELEASE: Vec3 = [
   BOWLER_X - RELEASE_LOCAL[0] * CHAR_SCALE,
   RELEASE_LOCAL[1] * CHAR_SCALE,

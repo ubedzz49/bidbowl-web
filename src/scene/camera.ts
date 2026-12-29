@@ -63,7 +63,9 @@ export class CameraRig {
     const target = fit(f, this.camera.aspect);
     // Never let the lens dip into the turf.
     target.pos.y = Math.max(1.2, target.pos.y);
-    const k = this.fresh ? 1 : 1 - Math.exp(-dt * speed);
+    // Swinging round to a shot that faces another way would sweep over bare grass: cut to it, as television does.
+    const turned = this.dir.dot(target.dir) < 0.4;
+    const k = this.fresh || turned ? 1 : 1 - Math.exp(-dt * speed);
     this.fresh = false;
     this.pos.lerp(target.pos, k);
     this.dir.lerp(target.dir, k).normalize();

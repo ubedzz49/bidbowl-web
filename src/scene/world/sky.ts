@@ -17,8 +17,8 @@ export function buildSky(): Group {
           float h = vP.y;
           vec3 c = mix(low, mid, smoothstep(0.0, 0.16, h));
           c = mix(c, top, smoothstep(0.14, 0.55, h));
-          vec2 cell = floor(vec2(atan(vP.z, vP.x) * 90.0, h * 140.0));
-          c += step(0.994, h21(cell)) * smoothstep(0.18, 0.5, h) * 0.7;
+          vec2 cell = floor(vec2(atan(vP.z, vP.x) * 260.0, h * 400.0));
+          c += step(0.9975, h21(cell)) * smoothstep(0.18, 0.5, h) * 0.7;
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
         }`,
@@ -59,21 +59,21 @@ export function buildFloodlights(): Group {
   });
   const steel = new MeshLambertMaterial({ color: '#3b4453' });
   const lamp = new MeshBasicMaterial({ color: '#fffbe8', fog: false });
-  const r = BOUNDARY + 16;
+  const r = BOUNDARY + 19;
   for (const a of [0.68, -0.68, 2.3, -2.3]) {
     const tower = new Group();
-    const pole = new Mesh(new CylinderGeometry(0.3, 0.6, 18, 8), steel);
-    pole.position.y = 9;
+    const pole = new Mesh(new CylinderGeometry(0.3, 0.6, 26, 8), steel);
+    pole.position.y = 12;
     const head = new Mesh(new BoxGeometry(5.6, 3, 0.5), steel);
-    head.position.y = 18.8;
+    head.position.y = 25.8;
     tower.add(pole, head);
     for (let x = 0; x < 6; x++) for (let y = 0; y < 3; y++) {
       const l = new Mesh(new BoxGeometry(0.66, 0.66, 0.1), lamp);
-      l.position.set(-2.15 + x * 0.86, 17.95 + y * 0.85, 0.3);
+      l.position.set(-2.15 + x * 0.86, 24.95 + y * 0.85, 0.3);
       tower.add(l);
     }
     const halo = new Sprite(new SpriteMaterial({ map: glow, blending: AdditiveBlending, depthWrite: false, fog: false }));
-    halo.position.set(0, 18.8, 0.8);
+    halo.position.set(0, 25.8, 0.8);
     halo.scale.setScalar(17);
     tower.add(halo);
     tower.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);

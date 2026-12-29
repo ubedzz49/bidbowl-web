@@ -51,7 +51,7 @@ export default function LandingHero() {
           scene.dispose();
         };
         scene.setTeams({ color: '#E5402A', accent: '#FBF1DC' }, { color: '#2F7DE1', accent: '#F4C20D' });
-        scene.setPlayers({ striker: 'A', nonStriker: 'B', bowler: 'C', bowlStyle: 'pace' });
+        scene.setPlayers({ striker: 'Kohly', nonStriker: 'Sharmaa', bowler: 'Bumraah', bowlStyle: 'pace' });
         scene.idle();
         el.dataset.ready = 'true';
         if (reduced) return;

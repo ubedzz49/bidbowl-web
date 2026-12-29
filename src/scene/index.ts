@@ -14,7 +14,7 @@ export { buildTimeline } from './timeline';
 
 export interface SceneStats { fps: number; triangles: number; calls: number; quality: Quality }
 
-export function createMatchScene(canvas: HTMLCanvasElement, opts: MatchSceneOptions = {}): MatchSceneApi & { stats(): SceneStats; advance(seconds: number): void; still(pos: [number, number, number], target: [number, number, number], fov: number): void } {
+export function createMatchScene(canvas: HTMLCanvasElement, opts: MatchSceneOptions = {}): MatchSceneApi & { stats(): SceneStats; advance(seconds: number): void; still(pos: [number, number, number], target: [number, number, number], fov: number): void; where(who: 'striker' | 'nonStriker' | 'bowler' | 'keeper' | number): [number, number, number]; joints(): Record<string, [number, number, number][]> } {
   let quality: Quality = opts.quality ?? 'medium';
   const renderer = new WebGLRenderer({ canvas, antialias: QUALITY[quality].antialias, powerPreference: 'high-performance' });
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -224,6 +224,10 @@ export function createMatchScene(canvas: HTMLCanvasElement, opts: MatchSceneOpti
       c.lookAt(...target);
       renderer.render(scene, c);
     },
+    /** dev harness only */
+    where: (who) => (typeof who === 'number' ? director.fielders[who]! : director[who]).position,
+    /** dev harness only: hips, hands and feet of everybody in world space, to look for jumps */
+    joints: () => Object.fromEntries((['striker', 'nonStriker', 'bowler', 'keeper', 'umpire'] as const).map((k) => [k, director[k]] as const).concat(director.fielders.map((f, i) => [`fielder${i}`, f] as never)).map(([k, c]) => [k, [0, 7, 8, 13, 14].map((i) => { const p = c.mesh.children[i]!.position; return c.toWorld([p.x, p.y, p.z]); })])),
     resize,
     stats: () => ({ fps: Math.round(fps), triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, quality }),
     dispose() {

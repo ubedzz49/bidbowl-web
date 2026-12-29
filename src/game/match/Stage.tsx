@@ -79,7 +79,7 @@ export function Stage({ ctl, match, inn, ball, durationMs, onContact, onOutcome 
   const bowler = ball?.bowlerId ?? inn.bowlerId;
   useEffect(() => {
     if (striker === null || nonStriker === null || bowler === null) return;
-    scene.current?.setPlayers({ striker: String(striker), nonStriker: String(nonStriker), bowler: String(bowler), bowlStyle: player(bowler).bowlStyle ?? 'pace' });
+    scene.current?.setPlayers({ striker: player(striker).name, nonStriker: player(nonStriker).name, bowler: player(bowler).name, bowlStyle: player(bowler).bowlStyle ?? 'pace' });
   }, [striker, nonStriker, bowler, ready]);
 
   const key = ball ? `${match.id}:${match.current}:${ball.n}` : null;

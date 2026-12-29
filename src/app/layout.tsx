@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import tall from '../assets/stadium-tall.webp';
+import wide from '../assets/stadium.webp';
 import { DISCLAIMER } from '@bidbowl/engine';
 import { platform } from '../platform';
 import { Button, Icon, type IconName } from '../ui';
@@ -32,28 +34,19 @@ export function Wordmark({ size = 34 }: { size?: number | string }) {
   );
 }
 
-/** Dusk sky, floodlights and a mown pitch: the stage behind every menu. */
+/** The ground on match night: the stage behind every menu. */
 export function Backdrop() {
   return (
     <div className="backdrop" aria-hidden>
-      <div className="backdrop-sky" />
-      {[0, 1].map((i) => (
-        <svg key={i} className={`flood flood-${i}`} viewBox="0 0 60 200" preserveAspectRatio="xMidYMin meet">
-          <path d="M26 40h8l4 160H22z" fill="#10231d" />
-          <rect x="4" y="6" width="52" height="34" rx="6" fill="#10231d" />
-          {[0, 1, 2, 3].flatMap((x) => [0, 1].map((y) => <circle key={`${x}${y}`} cx={13 + x * 11.5} cy={16 + y * 14} r="4.2" fill="#fff6d8" />))}
-        </svg>
-      ))}
-      <svg className="backdrop-stand" viewBox="0 0 400 40" preserveAspectRatio="none">
-        <path d="M0 40V22Q100 0 200 8t200 14v18z" fill="#143a2a" />
-        <path d="M0 40V30q200-22 400 0v10z" fill="#10231d" />
-      </svg>
-      <div className="backdrop-turf" />
+      <picture>
+        <source media="(orientation: portrait)" srcSet={tall} />
+        <img className="backdrop-photo" src={wide} alt="" decoding="async" />
+      </picture>
     </div>
   );
 }
 
-export function Screen({ title, actions, footer, children, back = true, wide }: { title: ReactNode; actions?: ReactNode; footer?: ReactNode; children: ReactNode; back?: boolean; wide?: boolean }) {
+export function Screen({ title, actions, footer, children, back = true, wide: roomy }: { title: ReactNode; actions?: ReactNode; footer?: ReactNode; children: ReactNode; back?: boolean; wide?: boolean }) {
   const goBack = useNav((s) => s.back);
   return (
     <div className="screen">
@@ -63,7 +56,7 @@ export function Screen({ title, actions, footer, children, back = true, wide }: 
         <div className="screen-actions">{actions}</div>
       </header>
       <main className="screen-body">
-        <div className={wide ? 'screen-inner screen-wide' : 'screen-inner'}>{children}</div>
+        <div className={roomy ? 'screen-inner screen-wide' : 'screen-inner'}>{children}</div>
       </main>
       {footer && <footer className="screen-foot">{footer}</footer>}
     </div>

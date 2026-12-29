@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { getPlayer, type Role, type Tier } from '@bidbowl/engine';
 
 const night = 'var(--night)';
@@ -21,8 +21,56 @@ function playerTier(id: number): Tier {
   }
 }
 
-/** Procedural cricketer drawn from the player id. Never a likeness of anybody. */
+const DARK = '#24364a';
+const pictures = new Map<string, Promise<string> | string>();
+let queue: Promise<unknown> = Promise.resolve();
+let no3d = false;
+
+/** One picture at a time, so a long list never holds up a frame for long. */
+function takePicture(playerId: number, color: string, accent: string): Promise<string> | string {
+  const key = `${playerId}|${color}`;
+  const have = pictures.get(key);
+  if (have) return have;
+  const job = queue.then(async () => {
+    const { portrait } = await import('../scene/portrait');
+    const p = getPlayer(playerId)!;
+    await new Promise((r) => setTimeout(r, 0));
+    const url = await portrait({ name: p.name, role: p.role, color, accent });
+    pictures.set(key, url);
+    return url;
+  });
+  queue = job.catch(() => {});
+  job.catch(() => { no3d = true; pictures.delete(key); });
+  pictures.set(key, job);
+  return job;
+}
+
+/** Head and shoulders of the same made-up cricketer who walks out in the match. Never a likeness of anybody. */
 export function Portrait({ playerId, size = 64, teamColor }: { playerId: number; size?: number; teamColor?: string }) {
+  const color = teamColor ?? DARK, accent = teamColor ? '#fbf1dc' : '#e8ae3c';
+  const now = pictures.get(`${playerId}|${color}`);
+  const [url, setUrl] = useState<string | null>(typeof now === 'string' ? now : null);
+  const [plain, setPlain] = useState(no3d);
+  useEffect(() => {
+    if (no3d) return setPlain(true);
+    let alive = true;
+    const got = takePicture(playerId, color, accent);
+    if (typeof got === 'string') setUrl(got);
+    else {
+      setUrl(null);
+      got.then((u) => alive && setUrl(u), () => alive && setPlain(true));
+    }
+    return () => void (alive = false);
+  }, [playerId, color, accent]);
+  return (
+    <span className="bb-portrait" style={{ width: size, ['--tier' as string]: TIER_COLOR[playerTier(playerId)] }} aria-hidden>
+      {url ? <img src={url} alt="" draggable={false} /> : plain ? <Drawing playerId={playerId} teamColor={teamColor} /> : null}
+    </span>
+  );
+}
+
+/** Drawn stand-in for devices without 3D. */
+function Drawing({ playerId, teamColor }: { playerId: number; teamColor?: string }) {
   const pick = <T,>(list: readonly T[], salt: number): T => list[hash(playerId, salt) % list.length]!;
   const tier = playerTier(playerId);
   const tc = TIER_COLOR[tier];
@@ -35,7 +83,7 @@ export function Portrait({ playerId, size = 64, teamColor }: { playerId: number;
   const glasses = hash(playerId, 8) % 6 === 0;
   const shirt = teamColor ?? tc;
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="bb-portrait">
+    <svg viewBox="0 0 64 64" aria-hidden>
       <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="var(--cream-2)" />
       <path d="M1.5 40 62.5 18v30.5a14 14 0 0 1-14 14h-33a14 14 0 0 1-14-14z" fill={tc} opacity=".28" />
       <path d={`M${32 - shoulders} 62.5c1-12 ${shoulders * 0.5}-17 ${shoulders}-17s${shoulders - 1} 5 ${shoulders} 17z`} fill={shirt} stroke={night} strokeWidth="2" />
