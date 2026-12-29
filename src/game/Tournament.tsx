@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Fixture } from '@bidbowl/engine';
 import { Button, Card, Modal, Tabs, TeamBadge } from '../ui';
 import { Countdown, TeamName, type Ctl } from './common';
+import { ONLINE_LEAVE } from './PauseMenu';
 import { SquadViewer } from './SquadViewer';
 import { involves, nextFixture, stillIn } from './lib/flow';
 
@@ -202,7 +203,7 @@ export function Tournament({ ctl, onWatch, onLeave }: { ctl: Ctl; onWatch(id: st
           </>
         }
       >
-        <p>{offline ? 'Your game is saved. You can continue it from the home screen.' : 'The computer will play your matches for you.'}</p>
+        <p>{offline ? 'Your game is saved. You can continue it from the home screen.' : ONLINE_LEAVE}</p>
       </Modal>
       <SquadViewer ctl={ctl} seat={squadOf} onClose={() => setSquadOf(null)} />
     </div>

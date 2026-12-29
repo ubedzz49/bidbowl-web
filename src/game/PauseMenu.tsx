@@ -3,6 +3,8 @@ import { Button, Modal, Toggle, useSettings } from '../ui';
 import type { Ctl } from './common';
 import { usePrefs } from './lib/prefs';
 
+export const ONLINE_LEAVE = 'Leaving is final: the computer takes your team and you cannot rejoin. Closing the tab instead keeps your seat.';
+
 export function PauseMenu({ ctl, onClose, onLeave }: { ctl: Ctl; onClose(): void; onLeave(): void }) {
   const settings = useSettings();
   const prefs = usePrefs();
@@ -41,7 +43,7 @@ export function PauseMenu({ ctl, onClose, onLeave }: { ctl: Ctl; onClose(): void
       }
     >
       {confirm ? (
-        <p>{ctl.offline ? 'Your game is saved. You can continue it from the home screen.' : 'The computer will play on for your team.'}</p>
+        <p>{ctl.offline ? 'Your game is saved. You can continue it from the home screen.' : ONLINE_LEAVE}</p>
       ) : help ? (
         <div className="g-help">
           <p>

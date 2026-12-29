@@ -42,7 +42,8 @@ export function TeamName({ team, size = 24, away }: { team: Team; size?: number;
   );
 }
 
-export function PlayerRow({ id, teamColor, right, note, onClick, selected, disabled, index }: {
+export function PlayerRow({ id, teamColor, right, note, onClick, selected, disabled, index, testid }: {
+  testid?: string;
   id: number;
   teamColor?: string;
   right?: ReactNode;
@@ -73,7 +74,7 @@ export function PlayerRow({ id, teamColor, right, note, onClick, selected, disab
     </>
   );
   return onClick ? (
-    <button type="button" className="g-row" aria-pressed={selected} disabled={disabled} onClick={onClick}>
+    <button type="button" className="g-row" data-testid={testid} aria-pressed={selected} disabled={disabled} onClick={onClick}>
       {body}
     </button>
   ) : (
@@ -92,7 +93,7 @@ export function PassCover({ team, what, onReady }: { team: Team; what: string; o
       <TeamBadge team={team} size={84} />
       <h2 className="bb-display">Pass the device to {team.name}</h2>
       <p>{what}. The other captain, look away.</p>
-      <Button variant="brass" size="lg" icon={<Icon name="check" />} onClick={onReady} autoFocus>
+      <Button variant="brass" size="lg" icon={<Icon name="check" />} onClick={onReady} data-testid="pass-ready" autoFocus>
         I am {team.name}
       </Button>
     </div>

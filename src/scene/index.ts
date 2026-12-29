@@ -14,7 +14,7 @@ export { buildTimeline } from './timeline';
 
 export interface SceneStats { fps: number; triangles: number; calls: number; quality: Quality }
 
-export function createMatchScene(canvas: HTMLCanvasElement, opts: MatchSceneOptions = {}): MatchSceneApi & { stats(): SceneStats; advance(seconds: number): void } {
+export function createMatchScene(canvas: HTMLCanvasElement, opts: MatchSceneOptions = {}): MatchSceneApi & { stats(): SceneStats; advance(seconds: number): void; still(pos: [number, number, number], target: [number, number, number], fov: number): void } {
   let quality: Quality = opts.quality ?? 'medium';
   const renderer = new WebGLRenderer({ canvas, antialias: QUALITY[quality].antialias, powerPreference: 'high-performance' });
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -212,6 +212,15 @@ export function createMatchScene(canvas: HTMLCanvasElement, opts: MatchSceneOpti
     advance(seconds) {
       virtual += seconds * 1000;
       draw(seconds);
+    },
+    /** store art only: the current moment from any camera */
+    still(pos, target, fov) {
+      const c = rig.camera;
+      c.position.set(...pos);
+      c.fov = fov;
+      c.updateProjectionMatrix();
+      c.lookAt(...target);
+      renderer.render(scene, c);
     },
     resize,
     stats: () => ({ fps: Math.round(fps), triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, quality }),

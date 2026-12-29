@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { overflow: hidden; background: #10231d; font-family: 'Archivo Variable' }
+  #c { position: fixed; inset: 0; width: 100vw; height: 100vh }
+  .shade { position: fixed; inset: 0; background: linear-gradient(180deg, #10231d99 0%, #10231d22 40%, #10231d00 60%) }
+  .title { position: fixed; color: #fbf1dc; font-weight: 900; font-stretch: 125%; line-height: 0.84; letter-spacing: -0.02em; paint-order: stroke fill; -webkit-text-stroke: var(--o) #10231d; filter: drop-shadow(0 var(--d) 0 #10231d) }
+  .title b { color: #e8ae3c; font-weight: 900 }
+  .prop { position: fixed; filter: drop-shadow(0 1.2vmin 0 #10231d55) }
+</style>
+<canvas id="c"></canvas>
+<div class="shade"></div>
+<div id="art"></div>
+<script type="module" src="./main.ts"></script>

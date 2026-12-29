@@ -53,6 +53,19 @@ describe('CrazyGames adapter', () => {
     await expect(a.showRewarded()).resolves.toBe(false);
   });
 
+  it('never shows one portal user the data another left in this browser', async () => {
+    const disk = new Map([['bidbowl.career', 'of somebody else']]);
+    vi.stubGlobal('localStorage', { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, v), removeItem: (k: string) => void disk.delete(k) });
+    const s = sdk();
+    const a = createCrazyGamesAdapter(() => s);
+    await a.init();
+    await expect(a.loadItem('career')).resolves.toBeNull();
+    await a.saveItem('profile', 'mine');
+    expect(s.data.setItem).toHaveBeenCalledWith('bidbowl.profile', 'mine');
+    expect([...disk.keys()]).toEqual(['bidbowl.career']);
+    vi.unstubAllGlobals();
+  });
+
   it('gives up on an init that never answers', async () => {
     vi.useFakeTimers();
     const a = createCrazyGamesAdapter(() => sdk({ init: () => new Promise(() => {}) }));

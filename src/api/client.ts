@@ -30,6 +30,8 @@ export class ApiError extends Error {
 export interface ApiOptions {
   base: string | undefined;
   platform: Pick<PlatformAdapter, 'saveItem' | 'loadItem' | 'getUserToken'>;
+  /** false on a portal: who is playing is asked again on every visit */
+  rememberLogin?: boolean;
   fetch?: typeof fetch;
   now?: () => number;
 }
@@ -83,7 +85,7 @@ export class ApiClient {
 
   async login(force = false): Promise<Auth> {
     if (!force) {
-      this.auth ??= parse<Auth>(await this.opts.platform.loadItem('auth'));
+      if (this.opts.rememberLogin !== false) this.auth ??= parse<Auth>(await this.opts.platform.loadItem('auth'));
       if (this.auth && this.auth.expiresAt - this.now() > 60_000) return this.auth;
     }
     this.pending ??= this.freshLogin().finally(() => (this.pending = null));
@@ -150,7 +152,7 @@ export class ApiClient {
 
   private async store(auth: Auth): Promise<Auth> {
     this.auth = { ...auth, expiresAt: toMillis(auth.expiresAt) };
-    await this.opts.platform.saveItem('auth', JSON.stringify(this.auth));
+    if (this.opts.rememberLogin !== false) await this.opts.platform.saveItem('auth', JSON.stringify(this.auth));
     return this.auth;
   }
 

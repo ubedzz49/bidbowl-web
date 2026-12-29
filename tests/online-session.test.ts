@@ -100,6 +100,9 @@ describe('OnlineSession', () => {
     const gone = await connect({ refreshTicket: async () => null });
     sockets[0]!.die();
     await vi.advanceTimersByTimeAsync(500);
+    // one more go with the old ticket, in case only the result screen is left to see
+    expect(sockets).toHaveLength(2);
+    sockets[1]!.say({ t: 'bye', reason: 'gone' });
     expect(gone.getSnapshot().connection).toBe('closed');
     sockets = [];
     const replaced = await connect();

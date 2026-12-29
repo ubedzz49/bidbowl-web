@@ -135,12 +135,14 @@ function NeedsPanel({ ctl, seat, onSquad }: { ctl: Ctl; seat: number; onSquad():
 function SaleLog({ ctl, limit }: { ctl: Ctl; limit?: number }) {
   const log = [...ctl.view.auction.log].reverse().slice(0, limit);
   if (!log.length) return <p className="g-empty">No sales yet.</p>;
+  // an unsold player comes round again, so the key is the place in the log, not the player
+  const total = ctl.view.auction.log.length;
   return (
     <ul className="g-sales">
-      {log.map((s) => {
+      {log.map((s, i) => {
         const team = s.seat === null ? null : ctl.view.teams[s.seat]!;
         return (
-          <li key={s.playerId}>
+          <li key={total - i}>
             {team ? <TeamBadge team={team} size={20} /> : <span className="g-unsold-dot" />}
             <span className="g-ellipsis">{player(s.playerId).name}</span>
             <b className="bb-num">{s.price === null ? 'Unsold' : <Money lakhs={s.price} />}</b>

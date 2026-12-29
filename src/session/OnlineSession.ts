@@ -159,13 +159,17 @@ export class OnlineSession implements GameSession {
     this.retry = setTimeout(() => void this.reconnect(), wait);
   }
 
+  private lastTry = false;
+
   private async reconnect(): Promise<void> {
     if (this.opts.refreshTicket) {
       try {
         const fresh = await this.opts.refreshTicket();
         if (this.dead) return;
-        if (!fresh || fresh.gameId !== this.ticket.gameId) return this.end('This game has ended.');
-        this.ticket = fresh;
+        if (fresh?.gameId === this.ticket.gameId) this.ticket = fresh;
+        else if (this.lastTry) return this.end('This game has ended.');
+        // the match may have ended while we were cut off: the server still shows the result for a few minutes
+        else this.lastTry = true;
       } catch {
         /* server unreachable: retry with the ticket we have */
       }
@@ -200,6 +204,7 @@ export class OnlineSession implements GameSession {
     switch (msg.t) {
       case 'hello':
         this.tries = 0;
+        this.lastTry = false;
         this.seq = -1;
         // rough until the first pong measures the round trip
         if (this.bestRtt === Infinity) this.offset = msg.now - Date.now();

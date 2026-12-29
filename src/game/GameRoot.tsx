@@ -87,14 +87,14 @@ export default function GameRoot({ session, onExit, onRematch }: GameRootProps) 
   else if (match && match.phase === 'lineup') screen = <Lineup ctl={ctl} match={match} />;
   else if (match && match.phase === 'toss') screen = <Toss ctl={ctl} match={match} />;
   else if (match) {
-    screen = <Match key={match.id} ctl={ctl} match={match} onMenu={openMenu} onBack={spectating ? () => setWatching(null) : undefined} />;
+    screen = <Match key={match.id} ctl={ctl} match={match} onMenu={openMenu} onBack={spectating ? () => setWatching(null) : undefined} extra={ctl.offline ? undefined : <Emotes ctl={ctl} inline />} />;
     ownMenu = true;
   } else {
     screen = <Tournament ctl={ctl} onWatch={setWatching} onLeave={() => onExit()} />;
   }
 
   return (
-    <div className="g-root" data-phase={view.phase}>
+    <div className="g-root" data-phase={view.phase} data-online={ctl.offline ? undefined : true}>
       {screen}
       {!ownMenu && (
         <button type="button" className="g-tool g-menu-btn" aria-label="Menu" data-testid="menu" onClick={openMenu}>
@@ -106,7 +106,7 @@ export default function GameRoot({ session, onExit, onRematch }: GameRootProps) 
           <Result ctl={ctl} match={card} onClose={() => setWatching(null)} />
         </div>
       )}
-      {!ctl.offline && view.phase !== 'finished' && <Emotes ctl={ctl} />}
+      {!ctl.offline && view.phase !== 'finished' && !(match && match.innings.length) && <Emotes ctl={ctl} />}
       {connection !== 'ok' && (
         <div className="g-banner" role="alert">
           <Icon name="wifiOff" />

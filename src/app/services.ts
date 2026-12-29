@@ -15,7 +15,7 @@ import { useNav } from './nav';
 import { offlineSetup, type Difficulty } from './setup';
 
 let client: ApiClient | null = null;
-export const api = (): ApiClient => (client ??= new ApiClient({ base: import.meta.env.VITE_API_BASE, platform: platform() }));
+export const api = (): ApiClient => (client ??= new ApiClient({ base: import.meta.env.VITE_API_BASE, platform: platform(), rememberLogin: platform().shell !== 'portal' }));
 
 export const errorText = (e: unknown): string => (e instanceof ApiError ? e.message : 'Something went wrong. Try again.');
 
@@ -161,6 +161,11 @@ export async function leaveGame(reason?: string): Promise<void> {
     } catch (e) {
       toast(errorText(e), 'bad');
     }
+  }
+  // home after the last ball also means leaving the room, or the host could start a rematch without us
+  const { active } = useGame.getState();
+  if (!reason && active?.kind === 'room' && active.roomCode && view?.phase === 'finished') {
+    void api().post(`/play/rooms/${active.roomCode}/leave`).catch(() => {});
   }
   exitGame(reason);
 }

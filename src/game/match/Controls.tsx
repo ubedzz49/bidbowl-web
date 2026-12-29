@@ -192,6 +192,7 @@ export function Picker({ ctl, match, inn }: Common) {
             <li key={id}>
               <PlayerRow
                 id={id}
+                testid={`pick-${id}`}
                 note={
                   <>
                     {thrives(temper, mood) && <span className="g-tag g-tag-zone">In the zone</span>}

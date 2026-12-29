@@ -116,8 +116,9 @@ button.g-row:disabled { opacity: .5; }
 .g-stats dd { margin: 0; font-weight: 900; }
 .g-lot-temper { margin: 0; font-size: 12px; opacity: .8; }
 .g-lot-money { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 118px; }
-.g-price { display: flex; flex-direction: column; align-items: center; max-width: 170px; }
-.g-stamp { font-size: clamp(28px, 6cqw, 46px); white-space: nowrap; animation: g-stamp .3s cubic-bezier(.3,1.6,.5,1); }
+/* the widest price (₹12.25Cr) is about 6em, so the type is tied to the box it sits in */
+.g-price { display: flex; flex-direction: column; align-items: center; width: clamp(132px, 30cqw, 230px); container-type: inline-size; }
+.g-stamp { font-size: min(46px, 15cqi); line-height: 1.15; white-space: nowrap; animation: g-stamp .3s cubic-bezier(.3,1.6,.5,1); }
 @keyframes g-stamp { from { transform: scale(1.45) rotate(-6deg); opacity: .5; } }
 .g-holder { font-size: 13px; max-width: 100%; display: flex; }
 .g-hammer-ring { display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 850; }
@@ -126,6 +127,7 @@ button.g-row:disabled { opacity: .5; }
   .g-root .g-lot { grid-template-columns: auto minmax(0, 1fr); }
   .g-lot-money { grid-column: 1 / -1; flex-direction: row; justify-content: space-around; border-top: 3px dashed var(--cream-2); padding-top: 6px; }
   .g-lot-face .bb-portrait { width: clamp(70px, 26cqw, 120px); }
+  .g-price { width: 180px; }
 }
 @container (max-height: 250px) {
   .g-lot-temper { display: none; }
@@ -398,7 +400,13 @@ button.g-row:disabled { opacity: .5; }
 .g-cover { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; background: var(--night); color: var(--cream); text-align: center; pointer-events: auto; }
 .g-cover p { margin: 0; }
 .g-banner { position: absolute; z-index: 75; left: 50%; top: calc(8px + var(--safe-t)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 20px); padding: 8px 14px; border: 3px solid var(--night); border-radius: 14px; background: var(--leather); color: #fff; font-weight: 800; }
-.g-emotes { position: absolute; z-index: 35; right: 8px; top: 62px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.g-emotes { position: absolute; z-index: 35; right: calc(62px + var(--safe-r)); top: calc(8px + var(--safe-t)); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.g-emotes .g-cheer { order: -1; }
+.g-emotes-inline { position: relative; right: auto; top: auto; }
+.g-emotes-inline .g-emote-pick, .g-emotes-inline .g-emote-feed { position: absolute; top: 50px; right: 0; width: max-content; }
+.g-root[data-online] .g-head { padding-right: 140px; }
+.g-root[data-online] .g-rivals { margin-right: 134px; }
+@media (max-width: 599px) { .g-root[data-online] .g-head { padding-right: 130px; } }
 .g-emote-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .g-emote { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 3px solid var(--night); border-radius: 99px; background: var(--cream); color: var(--night); font-weight: 850; font-size: 14px; animation: g-slam .25s ease-out; }
 .g-emote-feed { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
@@ -422,7 +430,8 @@ button.g-row:disabled { opacity: .5; }
   .g-lot-role { font-size: 17px; }
   .g-stats > div { font-size: 16px; }
   .g-lot-temper { font-size: 15px; }
-  .g-stamp { font-size: 54px; }
+  .g-price { width: 270px; }
+  .g-stamp { font-size: min(50px, 15cqi); }
   .g-round { font-size: 18px; }
   .g-needs li, .g-sales li { font-size: 16px; }
   .g-bracket section { min-width: 260px; max-width: 340px; }
@@ -474,4 +483,19 @@ button.g-row:disabled { opacity: .5; }
   .g-auction-multi .g-lot-face .bb-portrait { width: 72px; }
   .g-auction-multi .g-lot-temper { display: none; }
   .g-auction-multi .g-root .g-lot, .g-auction-multi .g-lot { padding: 6px 10px; }
+}
+
+@media (orientation: portrait) { .g-toss-teams { flex-direction: column; } }
+/* seven rows must show without scrolling on an 800x450 phone */
+@media (max-height: 520px) and (orientation: landscape) {
+  .g-root .g-xi, .g-squads-body > .g-scroll, .g-squads-body > .g-grade { padding: 6px 8px; }
+  .g-xi h3 { margin-bottom: 2px; font-size: 12px; }
+  .g-xi .g-list, .g-squads-body .g-list { gap: 2px; }
+  .g-xi .g-row, .g-squads-body > .g-scroll .g-row { min-height: 36px; padding: 0 4px; border-width: 1px; line-height: 1.1; }
+  .g-xi .g-row-main, .g-squads-body > .g-scroll .g-row-main { line-height: 1.12; }
+  .g-xi .g-row-name, .g-squads-body > .g-scroll .g-row-name { font-size: 13px; }
+  .g-xi .bb-portrait, .g-squads-body > .g-scroll .bb-portrait { width: 28px; height: 28px; }
+  .g-move button { height: 36px; }
+  .g-squads .g-head { min-height: 0; }
+  .g-squads .bb-tab { min-height: 30px; }
 }

@@ -5,7 +5,7 @@ import type { Ctl } from './common';
 
 export const EMOTES: Record<EmoteKey, string> = { gg: 'Good game', wow: 'Wow', sweat: 'Phew', laugh: 'Ha ha', fire: 'On fire', clap: 'Well played' };
 
-export function Emotes({ ctl }: { ctl: Ctl }) {
+export function Emotes({ ctl, inline }: { ctl: Ctl; inline?: boolean }) {
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState<{ id: number; seat: number; key: EmoteKey }[]>([]);
   useEffect(() => {
@@ -18,7 +18,7 @@ export function Emotes({ ctl }: { ctl: Ctl }) {
   }, [ctl.session]);
   if (!ctl.session.emote) return null;
   return (
-    <div className="g-emotes">
+    <div className={inline ? 'g-emotes g-emotes-inline' : 'g-emotes'}>
       <div className="g-emote-feed" aria-live="polite">
         {shown.map((e) => (
           <span key={e.id} className="g-emote">
@@ -43,7 +43,7 @@ export function Emotes({ ctl }: { ctl: Ctl }) {
           ))}
         </div>
       )}
-      <Button size="sm" variant="turf" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <Button size="sm" variant="turf" className="g-cheer" aria-expanded={open} onClick={() => setOpen(!open)}>
         Cheer
       </Button>
     </div>

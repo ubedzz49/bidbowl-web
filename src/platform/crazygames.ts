@@ -129,12 +129,12 @@ export function createCrazyGamesAdapter(getSdk: () => CrazySdk | undefined = () 
     },
     showRewarded: (hooks) => ad('rewarded', hooks),
     async saveItem(key, value) {
-      local.set(key, value);
+      // the SDK keeps data per portal account; a copy in this browser would leak to the next person who signs in here
+      if (!sdk) return local.set(key, value);
       safe((s) => (value === null ? s.data.removeItem(`bidbowl.${key}`) : s.data.setItem(`bidbowl.${key}`, value)), undefined);
     },
     async loadItem(key) {
-      // the data module follows the player across devices, so it wins over this browser
-      return safe((s) => s.data.getItem(`bidbowl.${key}`), null) ?? local.get(key);
+      return sdk ? safe((s) => s.data.getItem(`bidbowl.${key}`), null) : local.get(key);
     },
     async invite(code) {
       const link = safe((s) => s.game.inviteLink({ roomId: code }), '');
