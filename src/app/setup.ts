@@ -33,6 +33,11 @@ export function resizeSeats(seats: SeatDraft[], count: number): SeatDraft[] {
   return next;
 }
 
+/** The first `people` seats are played by hand, the rest by the computer. Adds seats if there are too few. */
+export function seatPeople(seats: SeatDraft[], people: number): SeatDraft[] {
+  return resizeSeats(seats, Math.max(seats.length, people)).map((s, i) => ({ ...s, human: i < people }));
+}
+
 export function offlineSetup(opts: {
   format: FormatId;
   tournament: TournamentKind;
@@ -61,5 +66,5 @@ export function offlineSetup(opts: {
 
 export function quickSeats(team: TeamPick): SeatDraft[] {
   // the computer teams must not clash with yours
-  return resizeSeats([{ ...team, human: true }], 4);
+  return seatPeople(resizeSeats([{ ...team, human: true }], 4), 1);
 }

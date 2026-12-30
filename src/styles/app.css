@@ -131,8 +131,7 @@
   .seat-team > span:last-child { display: flex; flex-direction: column; min-width: 0; }
   .seat-team strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .seat-team small { font-size: 12px; opacity: .8; }
-  .seat-control { display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 700; }
-  .seat-control .bb-toggle { gap: 6px; justify-content: center; }
+  .seat-control { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 62px; font-size: 12px; font-weight: 700; }
   .seat-empty { justify-content: center; background: rgb(16 35 29 / .8); color: var(--cream); border-style: dashed; border-color: var(--edge); box-shadow: none; font-size: 13px; }
 
   /* ---------- queue and room ---------- */

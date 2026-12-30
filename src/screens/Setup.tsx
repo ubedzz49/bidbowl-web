@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { rulesFor, type FormatId, type TournamentKind } from '@bidbowl/engine';
-import { Button, Card, Icon, Sheet, Stepper, Tabs, TeamBadge, Toggle } from '../ui';
+import { Button, Card, Icon, Sheet, Stepper, Tabs, TeamBadge } from '../ui';
 import { Screen } from '../app/layout';
 import { useNav } from '../app/nav';
 import { startLocal } from '../app/services';
-import { offlineSetup, resizeSeats, type Difficulty, type SeatDraft } from '../app/setup';
+import { offlineSetup, quickSeats, resizeSeats, seatPeople, type Difficulty, type SeatDraft } from '../app/setup';
 import { nameProblem, TeamEditor } from '../app/TeamEditor';
 import { readyTeam, useMyTeam } from '../app/useMyTeam';
 import { useNewGame } from '../app/useNewGame';
@@ -16,27 +16,26 @@ export const FORMATS: { id: FormatId; label: string; text: string }[] = [
   { id: 'marathon', label: 'Marathon', text: '20 overs, 11 a side, rain can strike.' },
 ];
 
+const PEOPLE = ['2', '3', '4', '5', '6', '7', '8'].map((n) => ({ id: n, label: n }));
+
+/** Custom game is you against the computer; Same device is several people sharing one screen. */
 export default function Setup() {
   const device = useNav((s) => s.params.local) === 'device';
   const [team, setTeam] = useMyTeam();
   const { format, set } = useProfile();
   const [tournament, setTournament] = useState<TournamentKind>('knockout');
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
-  const [seats, setSeats] = useState<SeatDraft[]>(() => {
-    const start = resizeSeats([{ ...team, human: true }], 4);
-    if (device) start[1] = { ...start[1]!, human: true };
-    return start;
-  });
+  const [seats, setSeats] = useState<SeatDraft[]>(() => seatPeople(quickSeats(team), device ? 2 : 1));
   const [editing, setEditing] = useState<number | null>(null);
 
   const problems = seats.map((s, i) => nameProblem(s.name, seats.filter((_, j) => j !== i).map((o) => o.name)));
   const humans = seats.filter((s) => s.human).length;
-  const blocked = problems.find(Boolean) ?? (humans === 0 ? 'At least one team needs a human captain.' : null);
+  const blocked = problems.find(Boolean) ?? null;
   const update = (i: number, patch: Partial<SeatDraft>) => setSeats((all) => all.map((s, j) => (j === i ? { ...s, ...patch } : s)));
 
   const [ask, newGameDialog] = useNewGame();
   const start = () => {
-    const mine = seats.find((s) => s.human)!;
+    const mine = seats[0]!;
     setTeam(readyTeam({ name: mine.name, color: mine.color, emblem: mine.emblem }));
     startLocal(offlineSetup({ format, tournament, seats, difficulty }), difficulty);
   };
@@ -48,7 +47,7 @@ export default function Setup() {
       footer={
         <>
           <p className="hint" data-bad={!!blocked}>
-            {blocked ?? `${seats.length} teams, ${humans} ${humans === 1 ? 'person' : 'people'}, ${rulesFor(format).overs} overs`}
+            {blocked ?? `${seats.length} teams, ${device ? `${humans} people` : `you against ${seats.length - 1} computer`}, ${rulesFor(format).overs} overs`}
           </p>
           <Button variant="brass" size="lg" icon="gavel" disabled={!!blocked} onClick={() => ask(start)}>
             Start auction
@@ -58,7 +57,14 @@ export default function Setup() {
     >
       <div className="split">
         <Card tone="cream" className="stack options">
-          <Stepper label="Teams" min={2} max={8} value={seats.length} onChange={(n) => setSeats((s) => resizeSeats(s, n))} />
+          {device && (
+            <>
+              <h2 className="label">How many people are playing?</h2>
+              <Tabs tabs={PEOPLE} value={String(humans)} onChange={(n) => setSeats((s) => seatPeople(s, Number(n)))} />
+              <p className="hint">Each person gets a team. The computer plays the rest.</p>
+            </>
+          )}
+          <Stepper label="Teams" min={device ? humans : 2} max={8} value={seats.length} onChange={(n) => setSeats((s) => resizeSeats(s, n))} />
           <h2 className="label">Format</h2>
           <Tabs tabs={FORMATS} value={format} onChange={(f) => set({ format: f })} />
           <p className="hint">{FORMATS.find((f) => f.id === format)!.text}</p>
@@ -93,8 +99,8 @@ export default function Setup() {
                 </span>
               </button>
               <div className="seat-control">
-                <Toggle label={<Icon name={s.human ? 'users' : 'cpu'} />} checked={s.human} onChange={(human) => update(i, { human })} />
-                <small>{s.human ? 'Human' : 'Computer'}</small>
+                <Icon name={s.human ? 'users' : 'cpu'} />
+                <small>{!s.human ? 'Computer' : device ? `Player ${i + 1}` : 'You'}</small>
               </div>
             </li>
           ))}

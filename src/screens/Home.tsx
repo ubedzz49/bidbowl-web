@@ -106,10 +106,10 @@ export default function Home() {
           <small>5 overs, you against 3 computer teams. No internet needed.</small>
         </button>
         <div className="modes">
-          <Mode icon="device" title="Same device" text="Set up a table, pass it round" onClick={() => go('setup', { local: 'device' })} />
+          <Mode icon="device" title="Same device" text="2 to 8 people share this screen" onClick={() => go('setup', { local: 'device' })} />
           <Mode icon="globe" title="Online" text="Bid against other players" note={online ? undefined : 'Not available here'} onClick={onlineRoute('queue')} />
           <Mode icon="users" title="Friends" text="Private room with a code" note={online ? undefined : 'Not available here'} onClick={onlineRoute('room')} />
-          <Mode icon="gear" title="Custom game" text="Pick format, teams and rivals" tone="turf" onClick={() => go('setup', { local: 'solo' })} />
+          <Mode icon="gear" title="Custom game" text="You against the computer, your rules" tone="turf" onClick={() => go('setup', { local: 'solo' })} />
         </div>
         <div className="home-links">
           {shell !== 'app' &&
